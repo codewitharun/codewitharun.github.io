@@ -65,6 +65,7 @@ export const socials = [
   { label: "LinkedIn", href: "https://linkedin.com/in/arunk4it" },
   { label: "Twitter", href: "https://x.com/arunk4it" },
   { label: "Instagram", href: "https://instagram.com/arunlabs" },
+  { label: "YouTube", href: "https://www.youtube.com/channel/UCH2BLazYq6BAfZiGxDbO07g" },
 ];
 
 export const miniBio = [

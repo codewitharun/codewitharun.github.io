@@ -11,6 +11,7 @@ const links = [
   { href: "/portfolio", label: "Portfolio" },
   { href: "/apps", label: "Apps" },
   { href: "/blog", label: "Blog" },
+  { href: "/videos", label: "Videos" },
 ];
 
 // Nav lives in the root layout, which Next.js statically prerenders once
