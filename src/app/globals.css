@@ -690,6 +690,10 @@ h1, h2, h3, h4 {
 .tc-chip:hover { border-color: var(--tc-acc); color: var(--ink); background: rgb(255 255 255 / 0.08); }
 .tc-chip:focus-visible, .tc-send:focus-visible, .tc-core:focus-visible { outline: 2px solid var(--tc-acc); outline-offset: 3px; }
 
+/* calm (see useCalm in Board.tsx): nothing on the board keeps moving while nobody uses it */
+[data-calm="true"] .board-aurora, [data-calm="true"] .tc-pulse, [data-calm="true"] .tc-orbit, [data-calm="true"] .tc-halo,
+[data-calm="true"] .tc-node, [data-calm="true"] .tc-wave span, [data-calm="true"] .board-live > .board-card::after { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
   .board-aurora, .tc-pulse, .tc-orbit, .tc-halo, .tc-wave span, .board-live > .board-card::after { animation: none !important; }
 }

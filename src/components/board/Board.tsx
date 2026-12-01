@@ -29,9 +29,28 @@ export default function Board() {
   return <BoardInner user={user} logout={logout} />;
 }
 
+/** The board is often a desktop wallpaper (Plash): on screen all day, never in the background, so its
+ *  animations ran at full speed nonstop and heated the Mac (WindowServer + Plash ~75% CPU). After a minute
+ *  without a mouse move or key press, and while Titen is idle/asleep/offline, the board goes "calm": the
+ *  background, rings and pulses stop moving and the face drops to 8 fps. Any input, or Titen waking, brings
+ *  it all back. */
+function useCalm(mood: TitenMood) {
+  const [still, setStill] = useState(false);
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const poke = () => { setStill(false); clearTimeout(t); t = setTimeout(() => setStill(true), 60_000); };
+    poke();
+    const evs = ["pointermove", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+    evs.forEach((e) => window.addEventListener(e, poke, { passive: true }));
+    return () => { clearTimeout(t); evs.forEach((e) => window.removeEventListener(e, poke)); };
+  }, []);
+  return still && (mood === "idle" || mood === "sleep" || mood === "offline");
+}
+
 function Shell({ children, mood = "idle" }: { children?: React.ReactNode; mood?: TitenMood }) {
+  const calm = useCalm(mood);
   return (
-    <div className="board-root" data-titen={mood} data-clarity-mask="true">
+    <div className="board-root" data-titen={mood} data-calm={calm ? "true" : undefined} data-clarity-mask="true">
       <Aurora />
       <div className="relative">{children}</div>
     </div>
