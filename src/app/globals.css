@@ -610,9 +610,7 @@ h1, h2, h3, h4 {
 .board-root[data-titen="alert"] { --tc-acc: #fb7185; --tc-acc2: #fb923c; }
 .board-root[data-titen="offline"] { --tc-acc: #6b7280; --tc-acc2: #3f3f55; }
 .board-root[data-titen="sleep"] { --tc-acc: #818cf8; --tc-acc2: #312e81; }
-[data-titen="sleep"] .tc-pulse, [data-titen="sleep"] .tc-dots, [data-titen="sleep"] .tc-orbit { animation-duration: 40s; opacity: .25; }
-[data-titen="sleep"] .tc-eye { animation: none; transform: scaleY(.12); }
-[data-titen="sleep"] .tc-body { fill: #9ca3c9; }
+[data-titen="sleep"] .tc-pulse, [data-titen="sleep"] .tc-orbit { animation-duration: 40s; opacity: .25; }
 
 .board-aurora {
   position: absolute; inset: -20%;
@@ -660,18 +658,6 @@ h1, h2, h3, h4 {
 
 .tc-core { position: relative; z-index: 1; width: clamp(190px, min(19vw, 27vh), 300px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; }
 .tc-core > span { position: absolute; border-radius: 50%; }
-.tc-dots {
-  inset: 0;
-  background: repeating-conic-gradient(var(--tc-acc) 0 1.6deg, transparent 1.6deg 10deg);
-  -webkit-mask: radial-gradient(circle, transparent 60%, #000 61% 62.5%, transparent 63.5%, transparent 72%, #000 73% 74%, transparent 75%);
-  mask: radial-gradient(circle, transparent 60%, #000 61% 62.5%, transparent 63.5%, transparent 72%, #000 73% 74%, transparent 75%);
-  opacity: .75; animation: tc-spin 22s linear infinite; transition: background 1s;
-}
-.tc-dots-b { inset: -9%; opacity: .3; animation-direction: reverse; animation-duration: 36s; }
-[data-titen="think"] .tc-dots { animation-duration: 2.4s; }
-[data-titen="listen"] .tc-dots { animation-duration: 5s; }
-[data-titen="talk"] .tc-dots { animation-duration: 7s; }
-[data-titen="alert"] .tc-dots { animation-duration: 1.2s; }
 @keyframes tc-spin { to { transform: rotate(360deg); } }
 .tc-orbit { inset: -15%; border: 1px solid color-mix(in srgb, var(--tc-acc) 18%, transparent); animation: tc-spin 9s linear infinite; }
 .tc-orbit::after { content: ""; position: absolute; top: 50%; right: -4px; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--tc-acc); box-shadow: 0 0 16px 3px var(--tc-acc); }
@@ -679,21 +665,8 @@ h1, h2, h3, h4 {
 .tc-halo { width: 57%; height: 57%; background: radial-gradient(circle, var(--tc-acc), transparent 66%); opacity: .24; filter: blur(12px); animation: tc-br 4s ease-in-out infinite; }
 [data-titen="talk"] .tc-halo { animation-duration: .5s; }
 @keyframes tc-br { 50% { transform: scale(1.15); opacity: .36; } }
-.tc-mesh { position: absolute; inset: 12%; width: 76%; height: 76%; border-radius: 50%; }
-/* a soft dark centre so the dino reads on top of the globe */
-.tc-disc { width: 36%; height: 36%; background: radial-gradient(circle, rgb(5 7 10 / 0.9) 40%, rgb(5 7 10 / 0) 72%); }
-.tc-bob { position: relative !important; border-radius: 0 !important; transition: transform .4s; }
-[data-titen="talk"] .tc-bob { animation: tc-bob .42s ease-in-out infinite alternate; }
-[data-titen="listen"] .tc-bob { transform: rotate(-6deg); }
-[data-titen="alert"] .tc-bob { animation: tc-shake .35s linear 3; }
-@keyframes tc-bob { to { transform: translateY(-5px) rotate(-2deg); } }
-@keyframes tc-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
-.tc-body { fill: #f5f4f0; }
-[data-titen="offline"] .tc-body { fill: #8b8f9a; }
-.tc-eye { fill: var(--tc-acc); transform-box: fill-box; transform-origin: center; filter: drop-shadow(0 0 6px var(--tc-acc)); animation: tc-blink 4.5s infinite; }
-[data-titen="think"] .tc-eye { animation: tc-look 1.6s ease-in-out infinite; }
-@keyframes tc-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-@keyframes tc-look { 50% { transform: translateX(-14px); } }
+/* Titen's face (faceRenderer.ts): a little bigger than the core so its listening ring sits where the old dot ring was */
+.tc-face { position: absolute; inset: -10%; width: 120%; height: 120%; pointer-events: none; }
 
 .tc-wave { position: relative; z-index: 1; display: flex; align-items: center; gap: 4px; height: 28px; }
 .tc-wave span { width: 3px; height: 3px; border-radius: 3px; background: var(--tc-acc); opacity: .45; }
@@ -718,5 +691,5 @@ h1, h2, h3, h4 {
 .tc-chip:focus-visible, .tc-send:focus-visible, .tc-core:focus-visible { outline: 2px solid var(--tc-acc); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .board-aurora, .tc-pulse, .tc-dots, .tc-orbit, .tc-halo, .tc-bob, .tc-eye, .tc-wave span, .board-live > .board-card::after { animation: none !important; }
+  .board-aurora, .tc-pulse, .tc-orbit, .tc-halo, .tc-wave span, .board-live > .board-card::after { animation: none !important; }
 }

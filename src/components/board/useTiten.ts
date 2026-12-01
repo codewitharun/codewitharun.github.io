@@ -40,6 +40,12 @@ export function useTiten(url?: string) {
   const [privateMode, setPrivateMode] = useState(false);
   const [why, setWhy] = useState(""); // last connection problem, shown small under "offline" to debug phones
   const settle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // The face wants every live event (wake, mic level ~8/s, …) without re-rendering the board for each one.
+  const faceSubs = useRef(new Set<(ev: Record<string, unknown>) => void>());
+  const subscribeFace = useCallback((fn: (ev: Record<string, unknown>) => void) => {
+    faceSubs.current.add(fn);
+    return () => { faceSubs.current.delete(fn); };
+  }, []);
 
   const push = useCallback((item: Omit<TitenLogItem, "id" | "at">) => {
     setLog((l) => [{ ...item, id: Math.random().toString(36).slice(2), at: Date.now() }, ...l].slice(0, 30));
@@ -110,6 +116,7 @@ export function useTiten(url?: string) {
         if (!alive) return;
         let ev: Record<string, unknown>;
         try { ev = JSON.parse(m.data); } catch { return; }
+        faceSubs.current.forEach((fn) => fn(ev));
         const type = (ev.type as string) || "status";
         if (type === "status") {
           setState(String(ev.state || "idle"));
@@ -174,10 +181,10 @@ export function useTiten(url?: string) {
   const mood: TitenMood = !url || !online ? "offline"
     : state === "asleep" ? "sleep"
     : alert ? "alert"
-    : ["listening", "hearing", "detecting"].includes(state) ? "listen"
+    : ["awake", "listening", "hearing", "detecting"].includes(state) ? "listen"
     : ["thinking", "tool"].includes(state) ? "think"
     : ["writing", "voicing", "speaking"].includes(state) ? "talk"
     : "idle";
 
-  return { configured: !!url, online, mood, state, heard, reply, steps, focus, log, ask, privateMode, why };
+  return { configured: !!url, online, mood, state, heard, reply, steps, focus, log, ask, privateMode, why, subscribeFace };
 }

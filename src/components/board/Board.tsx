@@ -168,6 +168,7 @@ export function BoardView({ settings, tasks, days, wins, error, online, now, nam
               idleLine={idleLine}
               titenUrl={settings.titenUrl}
               why={titen?.why}
+              subscribe={titen?.subscribeFace}
             />
           </div>
           <div className="order-3 flex min-h-0 flex-col gap-5 lg:col-span-4 lg:gap-6">
