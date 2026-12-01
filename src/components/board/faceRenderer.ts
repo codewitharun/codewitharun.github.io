@@ -98,7 +98,10 @@ export function startFace(canvas: HTMLCanvasElement): Face {
     }
     const c = m === "talk" && feel && MOOD_TINT[feel] ? MOOD_TINT[feel] : f.acc;
     S.r.t = c[0]; S.g.t = c[1]; S.b.t = c[2];
-    for (const k of Object.keys(S) as (keyof typeof S)[]) step(S[k], Math.min(Math.max(dt, 0), 0.033));
+    // small steps, so the face moves the same at 8 or 30 frames a second
+    for (let rem = Math.min(Math.max(dt, 0), 0.25); rem > 0; rem -= 0.033) {
+      for (const k of Object.keys(S) as (keyof typeof S)[]) step(S[k], Math.min(rem, 0.033));
+    }
   }
 
   function eye(cx: number, cy: number, R: number, side: number, col: RGB) {
@@ -206,7 +209,18 @@ export function startFace(canvas: HTMLCanvasElement): Face {
     ctx.restore();
   }
 
-  let raf = 0, last = performance.now();
+  // Frame rate: the board is often a desktop wallpaper (Plash), visible all day, so never 60 fps.
+  // 30 while Titen listens/thinks/talks, 20 when someone's using the board, 8 when it just sits there
+  // ("calm", set by the board after a minute without a mouse or key).
+  let raf = 0, wait: ReturnType<typeof setTimeout> | undefined, last = performance.now(), calm = false, calmAt = 0;
+  const fps = (now: number) => {
+    if (now - calmAt > 1000) { calmAt = now; calm = !!canvas.closest('[data-calm="true"]'); }
+    if (f.mood === "listen" || f.mood === "think" || f.mood === "talk" || f.mood === "alert" || now - f.ripple < 900) return 30;
+    return calm ? 8 : 20;
+  };
+  const next = (now: number) => {
+    wait = setTimeout(() => { raf = requestAnimationFrame(frame); }, Math.max(0, 1000 / fps(now) - 4));
+  };
   const frame = (now: number) => {
     const dt = (now - last) / 1000;
     last = now;
@@ -232,11 +246,14 @@ export function startFace(canvas: HTMLCanvasElement): Face {
     ctx.restore();
     mouth(cx, cy + R * 1.75, R, col);
     ctx.restore();
-    raf = requestAnimationFrame(frame);
+    next(now);
   };
   raf = requestAnimationFrame(frame);
+  const kick = () => { // a state change shouldn't wait for the next slow frame
+    clearTimeout(wait); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  };
   const onVis = () => {
-    cancelAnimationFrame(raf);
+    clearTimeout(wait); cancelAnimationFrame(raf);
     if (!document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); }
   };
   document.addEventListener("visibilitychange", onVis);
@@ -247,11 +264,12 @@ export function startFace(canvas: HTMLCanvasElement): Face {
       if ((f.mood === "sleep" || f.mood === "offline") && m !== "sleep" && m !== "offline") S.open.v = 0.05;
       if (m !== "listen") f.window = null;
       f.mood = m;
+      kick();
     },
     event(ev) {
       const now = performance.now();
       switch (ev.type) {
-        case "wake": wake(); break;
+        case "wake": wake(); kick(); break;
         case "status":
           if (ev.state === "awake") wake();
           else if (ev.state === "detecting") f.glanceAt = now; // a sound: glance over, nothing more
@@ -266,6 +284,6 @@ export function startFace(canvas: HTMLCanvasElement): Face {
         case "stop_audio": f.env = null; break;
       }
     },
-    stop() { cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVis); },
+    stop() { clearTimeout(wait); cancelAnimationFrame(raf); document.removeEventListener("visibilitychange", onVis); },
   };
 }
